@@ -1,0 +1,32 @@
+.github/workflows/build.yml
+name: Build APK from zip
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip the project
+        run: unzip -q YTPPlusPlus-Android.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build debug APK
+        working-directory: ytpplusplus-android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ytpplusplus-android-debug
+          path: ytpplusplus-android/app/build/outputs/apk/debug/*.apk
